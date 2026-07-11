@@ -1,0 +1,95 @@
+ЗАГАЛЬНЕ
+  Усього рядків: 1,100,000
+  Округів (унікальних): 8 -> ['BK', 'BX', 'K', 'MN', 'NY', 'Q', 'QN', 'ST']
+  Діапазон дат: 2025-07-01 .. 2026-06-30
+  Унікальних summons_number: 1,100,000
+
+CASSANDRA — партиція ('NY', 2025, 8, 13)
+  [Запит 1] весь partition key -> рядків: 713
+  перші рядки:
+ summons_number issuing_agency  violation_code          violation_description vehicle_make vehicle_body_type vehicle_color violation_time  violation_precinct
+     1401037705              K              36 PHTO SCHOOL ZN SPEED VIOLATION        TOYOT              SUBN            TN          1142P                  20
+     1400925140              M               5             BUS LANE VIOLATION        HONDA              4DSD            BL          0516P                  14
+     1400966855              M               5             BUS LANE VIOLATION          BMW              SUBN          GREY          1139A                  32
+     1400530767              M               7   FAILURE TO STOP AT RED LIGHT         FORD              SUBN         BLACK          1234P                  10
+     1400663655              M               7   FAILURE TO STOP AT RED LIGHT         FORD              SUBN            GR          0833P                   5
+     1400748096              M               7   FAILURE TO STOP AT RED LIGHT        HYUND              SUBN            GY          1046P                  18
+     1400749139              M               7   FAILURE TO STOP AT RED LIGHT        DODGE              SUBN         BLACK          1037A                  20
+     1400931717              M               7   FAILURE TO STOP AT RED LIGHT         FORD              4DSD            TN          1142P                  13
+     1401033618              M              10                 10-No Stopping         AUDI               VAN            GY          0805P                  24
+     1400254155              M              14                 14-No Standing          RAM              SUBN            WH          0532P                  30
+
+  [Запит 2] + issuing_agency='T' -> рядків: 378
+ summons_number issuing_agency  violation_code violation_description vehicle_make vehicle_body_type vehicle_color violation_time  violation_precinct
+     1400029274              T               5    BUS LANE VIOLATION          GMC              SUBN         BLACK          1133P                  30
+     1400306266              T               5    BUS LANE VIOLATION         FORD              SUBN            GY          0540P                  10
+     1400444259              T               5    BUS LANE VIOLATION         FORD              SUBN            WH          0703A                   9
+     1400478225              T               5    BUS LANE VIOLATION        HYUND              DELV            WH          0526P                  24
+     1400524307              T               5    BUS LANE VIOLATION        TOYOT              SUBN            BR          1145P                  19
+     1400548361              T               5    BUS LANE VIOLATION        CADIL              4DSD          GREY          0513P                  30
+     1400622133              T               5    BUS LANE VIOLATION         FORD              4DSD            BK          0214P                  28
+     1400672385              T               5    BUS LANE VIOLATION         FORD              4DSD            GY          0609A                  33
+     1400682635              T               5    BUS LANE VIOLATION         FORD              4DSD            BK          1135A                   9
+     1400730065              T               5    BUS LANE VIOLATION        LEXUS              4DSD          GREY          0558A                  26
+
+  [Запит 3] + issuing_agency='T' AND violation_code 14..40 -> рядків: 271
+ summons_number issuing_agency  violation_code violation_description vehicle_make vehicle_body_type vehicle_color violation_time  violation_precinct
+     1400005173              T              14        14-No Standing          BMW              SUBN            WH          0137P                   5
+     1400031461              T              14        14-No Standing        CHEVR              SUBN            BL          0958A                  14
+     1400034082              T              14        14-No Standing         JEEP              4DSD            RD          1249P                  22
+     1400034983              T              14        14-No Standing         FORD              SUBN            BL          0231P                   6
+     1400120939              T              14        14-No Standing        NISSA               VAN            BL          0256P                  22
+     1400269572              T              14        14-No Standing          BMW              SUBN            BK          0535P                  13
+     1400273316              T              14        14-No Standing        HONDA              SUBN            BR          1044P                  32
+     1400299739              T              14        14-No Standing         AUDI              SUBN         BLACK          0726P                  32
+     1400390892              T              14        14-No Standing        SUBAR              SUBN            BK          0410A                  34
+     1400401097              T              14        14-No Standing        NISSA              SUBN            WH          1247A                  19
+
+  [Додатковий запит] GROUP BY issuing_agency у межах партиції:
+issuing_agency
+T    378
+V    254
+M     50
+S     17
+P     13
+K      1
+
+OLAP — агрегати куба
+  [Q1 drill-down] кількість порушень по місяцях (увесь FY2026):
+    2025-07: 93,718
+    2025-08: 93,140
+    2025-09: 90,587
+    2025-10: 93,467
+    2025-11: 90,713
+    2025-12: 93,381
+    2026-01: 93,057
+    2026-02: 84,621
+    2026-03: 93,548
+    2026-04: 90,263
+    2026-05: 93,182
+    2026-06: 90,323
+
+  [Q2 slice] county='NY' — кількість порушень за типом (топ-12):
+     36  PHTO SCHOOL ZN SPEED VIOLATION                   71,830
+     21  21-No Parking (Street Cleaning)                  31,829
+     38  38-Failure to Display Meter Receipt              22,420
+     14  14-No Standing                                   16,728
+      7  FAILURE TO STOP AT RED LIGHT                     14,568
+      5  BUS LANE VIOLATION                               12,858
+     40  40-Fire Hydrant                                  12,384
+     20  20-No Parking (Non-COM/Com Plate)                10,666
+     71  71-Insp. Sticker Expired (NYS)                   9,233
+     43  MTA CAMERA BUS STOP                              9,135
+     15  MTA CAMERA DOUBLE PARKING                        8,996
+     46  46-Double Parking                                5,727
+
+  [Q3 dice] агенції {T,S} x округи {NY,BX,K} — кількість порушень:
+violation_county     BX      K      NY
+issuing_agency                        
+S                  4803   4927    9728
+T                 68407  73194  140968
+
+  Загальні міри для контексту:
+    Усього порушень (міра COUNT): 1,100,000
+    Середній 'вік' авто (issue_year - vehicle_year): 10.50
+    Топ-округ за кількістю: NY (274,588)

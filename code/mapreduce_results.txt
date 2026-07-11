@@ -1,0 +1,13 @@
+MapReduce (Python) — агрегація NYC pvqr-7yc4, 1 100 000 рядків
+Ключ групування: (violation_county, issue_year, issue_month, issue_day)
+
+Run 1: 4.4265 s
+Run 2: 4.5075 s
+Run 3: 4.8787 s
+Run 4: 4.8128 s
+Run 5: 4.7821 s
+
+Average time: 4.6815 s
+Min time: 4.4265 s
+Max time: 4.8787 s
+Number of groups: 2920
